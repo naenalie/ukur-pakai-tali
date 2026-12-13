@@ -1,0 +1,11 @@
+{
+  "name": "ukur-pakai-tali",
+  "version": "1.0.0",
+  "description": "Measure a body with a piece of string and a phone photo: reads the string's length from the photo for a tailor's measurement card.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "evaluate": "node tests/evaluate.mjs 8"
+  }
+}

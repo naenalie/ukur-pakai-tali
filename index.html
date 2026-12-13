@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ukur Pakai Tali</title>
+  <meta name="description" content="Ukur badan tanpa meteran: lilitkan tali, foto di meja bersama kartu ATM, panjang tali dibaca dari foto dan masuk ke kartu ukur untuk penjahit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23f0c43a'/%3E%3Cpath d='M3 4v8M6 4v4M9 4v8M12 4v4' stroke='%231d1d1b' stroke-width='1.4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="pita" aria-hidden="true"><svg id="pita-svg" width="100%" height="28"></svg></div>
+
+  <main>
+    <header class="kepala">
+      <h1>Ukur Pakai Tali</h1>
+      <p class="lead">Tidak punya meteran? Lilitkan tali ke badan, beri tanda, lalu foto tali itu di atas meja bersama kartu ATM. Panjang tali dibaca dari foto dan masuk ke kartu ukur untuk penjahit.</p>
+    </header>
+
+    <section id="kiriman" class="kiriman" hidden>
+      <h2>Kartu ukur kiriman</h2>
+      <p class="kecil" id="kiriman-nama"></p>
+      <table class="tabel"><tbody id="kiriman-isi"></tbody></table>
+      <p class="catatan" id="kiriman-catatan"></p>
+      <div class="baris-tombol">
+        <button type="button" class="tombol" id="kiriman-ambil">Pakai sebagai kartu saya</button>
+        <button type="button" class="tombol kedua" id="kiriman-cetak">Cetak</button>
+      </div>
+    </section>
+
+    <section id="cara">
+      <h2>Cara mengukur</h2>
+      <ol class="langkah">
+        <li><b>Lilitkan tali</b> yang tidak melar, misalnya tali sepatu, benang kasur, atau tali rafia, di bagian badan yang diukur. Tandai titik pertemuannya dengan spidol.</li>
+        <li><b>Bentangkan di meja</b> atau lantai yang polos, dalam lekuk yang longgar. Tali tidak boleh bersilang atau saling menempel.</li>
+        <li><b>Letakkan kartu</b> ATM, KTP, atau kertas A4 di samping tali, lalu foto dari atas. Seluruh tali dan kartu harus masuk foto.</li>
+        <li><b>Ketuk di foto</b> empat sudut kartu, lalu ujung tali dan tanda spidolnya.</li>
+      </ol>
+    </section>
+
+    <section id="ukur">
+      <h2>Ukur</h2>
+      <div class="isian">
+        <label>Yang diukur
+          <select id="jenis"></select>
+        </label>
+        <label id="lain-wrap" hidden>Nama ukuran
+          <input id="lain" type="text" maxlength="60" placeholder="Contoh: lingkar betis">
+        </label>
+        <label>Pembanding di foto
+          <select id="pembanding">
+            <option value="kartu">Kartu ATM atau KTP</option>
+            <option value="a4">Kertas A4</option>
+          </select>
+        </label>
+      </div>
+      <p class="cara-ini" id="cara-ini"></p>
+      <div class="baris-tombol">
+        <label class="tombol" for="foto">Ambil atau pilih foto</label>
+        <input id="foto" type="file" accept="image/*" capture="environment" class="tersembunyi">
+        <button type="button" class="tombol kedua" id="contoh">Coba foto contoh</button>
+      </div>
+
+      <div class="panggung" id="panggung" hidden>
+        <p class="petunjuk" id="petunjuk" aria-live="polite"></p>
+        <div class="kanvas-wrap" id="kanvas-wrap">
+          <canvas id="kanvas"></canvas>
+          <canvas id="lup" width="132" height="132" hidden></canvas>
+        </div>
+        <div class="baris-tombol kecil-tombol">
+          <button type="button" class="tombol kedua" id="ulang">Ulangi titik</button>
+          <button type="button" class="tombol kedua" id="peta" aria-pressed="false" disabled>Peta keyakinan</button>
+        </div>
+        <p class="kecil" id="peta-ket" hidden>Makin terang, makin yakin piksel itu bagian dari tali. Peta ini dibuat dari warna tali dan warna meja yang dipelajari dari fotomu sendiri.</p>
+      </div>
+
+      <div class="hasil" id="hasil" hidden>
+        <p class="angka"><span id="angka">0</span> <span class="satuan">cm</span></p>
+        <p class="kecil" id="yakin"></p>
+        <p class="kecil" id="kebenaran" hidden></p>
+        <button type="button" class="tombol" id="simpan">Masukkan ke kartu ukur</button>
+      </div>
+    </section>
+
+    <section id="kartu">
+      <h2>Kartu ukur</h2>
+      <label class="nama">Nama pelanggan
+        <input id="nama" type="text" maxlength="80" autocomplete="off">
+      </label>
+      <table class="tabel">
+        <thead><tr><th>Ukuran</th><th class="kanan">cm</th><th>Asal</th><th></th></tr></thead>
+        <tbody id="daftar"></tbody>
+      </table>
+      <p class="kecil" id="kosong">Belum ada ukuran. Hasil dari foto masuk ke sini, atau ketik sendiri di bawah.</p>
+      <form class="isian" id="manual">
+        <label>Ketik ukuran
+          <select id="manual-jenis"></select>
+        </label>
+        <label>cm
+          <input id="manual-cm" type="number" min="1" max="300" step="0.1" inputmode="decimal" required>
+        </label>
+        <button type="submit" class="tombol kedua">Tambah</button>
+      </form>
+      <div class="catatan" id="catatan"></div>
+      <div class="baris-tombol">
+        <button type="button" class="tombol" id="salin">Salin teks</button>
+        <a class="tombol kedua" id="wa" href="#" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+        <button type="button" class="tombol kedua" id="tautan">Salin tautan kartu</button>
+        <button type="button" class="tombol kedua" id="cetak">Cetak</button>
+      </div>
+      <p class="kecil" id="pesan" aria-live="polite"></p>
+      <p class="kecil">Kartu ini hanya tersimpan di browsermu. Tautan kartu berisi nama dan angka ukuran, jadi kirim hanya ke penjahitmu.</p>
+    </section>
+
+    <section id="kerja">
+      <h2>Cara kerjanya</h2>
+      <ul class="poin">
+        <li>Kartu ATM selalu berukuran 85,6 × 54 mm. Dari empat sudutnya, foto yang miring diluruskan kembali menjadi bidang meja dalam milimeter. Ketukan jari dirapikan dulu ke tepi kartu yang sebenarnya, karena meleset 2 piksel di kartu bisa jadi beberapa sentimeter di ujung tali.</li>
+        <li>Tali dicari sebagai jalur termurah di antara dua ketukan. Mesin lalu mempelajari warna tali dan warna meja dari fotomu sendiri, menilai setiap piksel, dan mencari lagi. Hasil penilaian itu yang tampil sebagai peta keyakinan.</li>
+        <li>Jalur ditarik ke tengah tali, dipindah ke bidang meja, lalu panjangnya dijumlahkan. Pada 72 foto uji buatan dengan panjang yang diketahui, rata-rata selisihnya di bawah 1%. Foto asli belum diuji sebanyak itu, jadi periksa angkanya dengan akal sehat.</li>
+      </ul>
+      <p class="kecil">Semua hitungan berjalan di browser. Foto tidak dikirim ke mana pun. <a href="https://github.com/naenalie/ukur-pakai-tali">Kode sumber</a></p>
+    </section>
+  </main>
+
+  <a class="tanda" href="https://github.com/naenalie" aria-label="naenalie">
+    <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+      <g stroke="#1d1d1b" stroke-width="2.5" stroke-linejoin="round">
+        <circle class="k-ear" cx="13" cy="22" r="11"/>
+        <circle class="k-ear" cx="51" cy="22" r="11"/>
+        <circle class="k-ear-in" cx="14" cy="23" r="5.5" stroke="none"/>
+        <circle class="k-ear-in" cx="50" cy="23" r="5.5" stroke="none"/>
+        <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18"/>
+      </g>
+      <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5"/>
+      <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#ffffff" opacity=".7"/>
+      <circle class="k-eye" cx="22.5" cy="33" r="2.4"/>
+      <circle class="k-eye" cx="41.5" cy="33" r="2.4"/>
+      <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2"/>
+      <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2"/>
+      <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>naenalie</span>
+  </a>
+
+  <section class="cetakan" id="cetakan" aria-hidden="true"></section>
+
+  <script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
